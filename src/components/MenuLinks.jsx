@@ -1,27 +1,18 @@
 // rrd importss
 import { Link } from "react-router-dom";
 
-// custom hooks
-import { useFetch } from "../hooks/useFetch";
+// local quiz data
+import db from "../../data/db.json";
 
 function MenuLinks() {
-  const {
-    data: quizzes,
-    isPending,
-    error,
-  } = useFetch(
-    "http://localhost:3000/quizzes"
-    // "https://json-api.uz/api/project/khusniddin-frontend-quizz/quizzes"
-  );
+  const quizzes = db.quizzes;
 
   return (
     <div>
-      {isPending && <p>Loading...</p>}
-      {error && <p>{error}</p>}
-
       <div className="menu-list">
         {quizzes &&
           quizzes.map((item) => {
+            const iconSrc = item.icon.replace(/^\.\//, "/");
             return (
               <Link
                 to={`/quiz/${item.title}`}
@@ -29,7 +20,7 @@ function MenuLinks() {
                 className="menu-item header-logo"
               >
                 <figure style={{ backgroundColor: item.color }}>
-                  <img src={item.icon} alt={item.title} />
+                  <img src={iconSrc} alt={item.title} />
                 </figure>
                 <span>{item.title}</span>
               </Link>
