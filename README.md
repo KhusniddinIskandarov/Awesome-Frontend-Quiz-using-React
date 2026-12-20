@@ -1,8 +1,26 @@
-# React + Vite
+# Frontend Quiz App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interactive quiz web application built with **React**, **React Router**, and **Vite** as a personal learning project.
 
-Currently, two official plugins are available:
+- **Live Demo:** https://awesome-frontend-quiz-using-react.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Features
+- 4 quiz topics loaded from local JSON (`data/db.json`): HTML, CSS, JavaScript, Accessibility
+- Client-side routing with `react-router-dom` (`/`, `/quiz/:title`, error page, and fallback when a topic is not found)
+- Light / dark theme toggle
+- Question progress bar (`Question X of Y`)
+- Answer validation with `react-hot-toast` and immediate correct/incorrect feedback
+- Score summary screen with Play Again button
+
+## Tech Stack
+- React 18
+- React Router DOM 6
+- React Hot Toast
+- Vite 5
+- ESLint
+
+## Run Locally
+```bash
+npm install
+npm run dev
+```
