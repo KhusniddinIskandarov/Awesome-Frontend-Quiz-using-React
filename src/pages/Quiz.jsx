@@ -1,35 +1,13 @@
-// rrd import
-import { useParams } from "react-router-dom";
-
-// react hooks
 import { useEffect } from "react";
-
-// components
-import { Test } from "../components";
-
-// local quiz data
+import { Link, useParams } from "react-router-dom";
 import db from "../../data/db.json";
+import Test from "../components/Test";
 
-function Quiz() {
+export default function Quiz() {
   const { title } = useParams();
-  const matchedQuiz = db.quizzes.find(
-    (item) => item.title.toLowerCase() === (title || "").toLowerCase()
-  );
-  const quiz = matchedQuiz
-    ? { ...matchedQuiz, icon: matchedQuiz.icon.replace(/^\.\//, "/") }
-    : null;
-
-  useEffect(() => {
-    document.title = "Quiz " + (title || "");
-  }, [title]);
-
-  return (
-    <section className="quiz-container container">
-      {!quiz && <h3>Quiz not found</h3>}
-
-      {quiz && <Test questions={quiz} />}
-    </section>
-  );
+  const quiz = db.quizzes.find(q => q.title.toLowerCase() === (title || "").toLowerCase());
+  useEffect(() => { document.title = quiz ? `${quiz.title} Quiz · Frontend Quiz` : "Quiz not found"; }, [quiz]);
+  return <div className="page-shell quiz-page">
+    {quiz ? <Test key={quiz.title} quiz={quiz}/> : <div className="empty-state"><h1>Quiz not found</h1><Link className="primary-link" to="/">All subjects</Link></div>}
+  </div>;
 }
-
-export default Quiz;

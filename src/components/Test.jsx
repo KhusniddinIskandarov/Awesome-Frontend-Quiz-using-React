@@ -1,144 +1,69 @@
-// toast
-import { toast } from "react-hot-toast";
+/* eslint-disable react/prop-types -- Props come from the bundled quiz data. */
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import SubjectIcon from "./SubjectIcon";
 
-import { useState } from "react";
-
-import Result from "../components/Result";
-
-function Test({ questions: { questions, title, color, icon } }) {
-  const [answeredQuestions, setAnsweredQuestions] = useState(1);
-  const [correctAnswerCount, setCorrectAnswerCount] = useState(0);
-  const [questionIndex, setQuestionIndex] = useState(0);
-  const [selectedAnswer, setSelectedAnswer] = useState(null);
-  const [answerStatus, setAnswerStatus] = useState(null);
-  const [statusDisabeled, setStatusDisabled] = useState(false);
-  const [showNextButton, setShowNextButton] = useState(false);
-
-  const handleSubmit = (e) => {
+export default function Test({ quiz }) {
+  const { title, questions } = quiz;
+  const [index, setIndex] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [submitted, setSubmitted] = useState(false);
+  const [score, setScore] = useState(0);
+  const heading = useRef(null);
+  const started = useRef(false);
+  const finished = index >= questions.length;
+  const q = questions[index];
+  useEffect(() => {
+    if (started.current) heading.current?.focus();
+    else started.current = true;
+  }, [index]);
+  function submit(e) {
     e.preventDefault();
-    const correctAnswer = questions[questionIndex].answer;
-
-    if (selectedAnswer === null) {
-      return toast.error("Please select an answer");
-    } else {
-      if (selectedAnswer === correctAnswer) {
-        setAnswerStatus("correct");
-        setCorrectAnswerCount(correctAnswerCount + 1);
-      } else {
-        setAnswerStatus("incorrect");
-      }
-
-      setShowNextButton(true);
-      setStatusDisabled(true);
-    }
-  };
-
-  const handleNextQuestion = () => {
-    setQuestionIndex(questionIndex + 1);
-    setAnsweredQuestions(answeredQuestions + 1);
-    setSelectedAnswer(null);
-    setShowNextButton(false);
-    setAnswerStatus(null);
-    setStatusDisabled(false);
-  };
-
-  if (questionIndex === questions.length) {
-    toast.success("Congratulations", {
-      icon: "🎉",
-    });
-    return (
-      <>
-        <Result
-          title={title}
-          color={color}
-          icon={icon}
-          correctAnswerCount={correctAnswerCount}
-          questionsLength={questions.length}
-        />
-      </>
-    );
+    if (selected === null || submitted || finished) return;
+    if (selected === q.answer) setScore(s => s + 1);
+    setSubmitted(true);
   }
-
-  return (
-    <div className="test-container">
-      <div className="test-content">
-        <p className="test-description">
-          Question {answeredQuestions} of {questions.length}
-        </p>
-        <h2 className="test-title">{questions[questionIndex].question}</h2>
-
-        <div className="test-proccess-container">
-          <div
-            className="test-proccess"
-            style={{
-              width: (answeredQuestions / questions.length) * 100 + "%",
-            }}
-          ></div>
-        </div>
-      </div>
-      <div className="test-questions">
-        <form onSubmit={handleSubmit}>
-          <ul className="test-list">
-            {questions[questionIndex].options.map((option, index) => {
-              const alphabet = String.fromCharCode(index + 65);
-              let className = "";
-              if (answerStatus === "correct" && option === selectedAnswer) {
-                className = "correct";
-              } else if (answerStatus === "incorrect") {
-                if (option === selectedAnswer) {
-                  className = "incorrect";
-                }
-                if (option === questions[questionIndex].answer) {
-                  className = "correct";
-                }
-              }
-
-              return (
-                <li key={option}>
-                  <label className={`test-label ${className}`}>
-                    <span className="test-letter">{alphabet}</span>
-                    <input
-                      onChange={() => setSelectedAnswer(option)}
-                      type="radio"
-                      name="option"
-                      disabled={statusDisabeled}
-                    />
-                    <span className="test-text">{option}</span>
-
-                    {/* icon */}
-                    <img
-                      className="test-icon-correct"
-                      src="../assets/icon-correct.svg"
-                      alt="icon"
-                      width={40}
-                      height={40}
-                    />
-                    <img
-                      className="test-icon-incorrect"
-                      src="../assets/icon-incorrect.svg"
-                      alt="icon"
-                      width={40}
-                      height={40}
-                    />
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-          {!showNextButton && (
-            <button className="btn test-btn">Submit Question</button>
-          )}
-          {showNextButton && (
-            <button onClick={handleNextQuestion} className="btn test-btn">
-              {questions.length == questionIndex + 1
-                ? "Finish"
-                : "Next Question"}
-            </button>
-          )}
-        </form>
-      </div>
+  function next() { setIndex(i => i + 1); setSelected(null); setSubmitted(false); }
+  function restart() { setIndex(0); setSelected(null); setSubmitted(false); setScore(0); }
+  if (finished) return <section className="result-panel">
+    <span className="result-icon"><SubjectIcon name="check" size={32}/></span>
+    <div className="eyebrow">SESSION COMPLETE</div>
+    <h1 ref={heading} tabIndex={-1}>Quiz complete.</h1>
+    <p>You finished the {title} module.</p>
+    <div className="score-display">{score}<span> / {questions.length}</span></div>
+    <div className="result-actions"><button className="primary-link" onClick={restart}>Try again <SubjectIcon name="arrow" size={18}/></button>
+      <Link className="secondary-link" to="/">All subjects</Link></div>
+  </section>;
+  const correct = selected === q.answer;
+  return <section className="session">
+    <div className="session-top"><div className="session-subject"><span className="mini-icon"><SubjectIcon name={title} size={22}/></span>{title} module</div>
+      <span className="session-counter">Question {String(index + 1).padStart(2, "0")} / {questions.length}</span></div>
+    <div className="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={index + 1}>
+      <span style={{width: `${(index + 1) / questions.length * 100}%`}}/>
     </div>
-  );
+    <div className="question-panel">
+      <div className="eyebrow"><span className="signal-dot"/> KNOWLEDGE CHECK</div>
+      <h1 ref={heading} tabIndex={-1}>{q.question}</h1>
+      <form onSubmit={submit}>
+        <fieldset className="answer-list"><legend className="sr-only">Select one answer</legend>
+          {q.options.map((option, i) => {
+            let state = selected === option ? "selected" : "";
+            if (submitted && option === q.answer) state = "right";
+            else if (submitted && selected === option) state = "wrong";
+            return <label key={option} className={`answer-option ${state}`}>
+              <input type="radio" name="answer" checked={selected === option} disabled={submitted}
+                onChange={() => setSelected(option)}/>
+              <span className="answer-letter">{String.fromCharCode(65 + i)}</span><span>{option}</span>
+              {(state === "right" || state === "wrong") && <SubjectIcon name={state === "right" ? "check" : "close"} size={22}/>}
+            </label>;
+          })}
+        </fieldset>
+        <div className="session-bottom">
+          <p className="feedback" aria-live="polite">{submitted ? (correct ? "Correct answer!" : "Not quite. The correct answer is highlighted.") : "Choose one answer to continue."}</p>
+          {submitted ? <button className="primary-link" type="button" onClick={next}>{index + 1 === questions.length ? "See results" : "Next question"} <SubjectIcon name="arrow" size={18}/></button>
+            : <button className="primary-link" type="submit" disabled={selected === null}>Check answer <SubjectIcon name="arrow" size={18}/></button>}
+        </div>
+      </form>
+    </div>
+  </section>;
 }
-
-export default Test;

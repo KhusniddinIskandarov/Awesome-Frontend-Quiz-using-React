@@ -1,65 +1,30 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import SubjectIcon from "./SubjectIcon";
 
-const toggleMode = () => {
-  return localStorage.getItem("darkMode") || "light";
-};
-
-function Navbar() {
-  const { title } = useParams();
-  const [theme, setTheme] = useState(() => toggleMode());
-
-  const handleThemeToggle = (e) => {
-    e.preventDefault();
-    const newTheme = theme === "dark-mode" ? "light" : "dark-mode";
-    setTheme(newTheme);
-  };
-
+export default function Navbar() {
+  const { pathname } = useLocation();
+  const [dark, setDark] = useState(() => {
+    try { return localStorage.getItem("darkMode") === "dark-mode"; }
+    catch { return false; }
+  });
   useEffect(() => {
-    document.body.className = "";
-    document.body.classList.add(theme);
-    localStorage.setItem("darkMode", theme);
-  }, [theme]);
-
-  return (
-    <header className="header">
-      <div className="header-container container">
-        {title ? (
-          <Link className="header-logo" to="/">
-            <figure>
-              <img
-                src={`../assets/icon-${title.toLowerCase()}.svg`}
-                alt="icon"
-              />
-            </figure>
-            <span>{title}</span>
-          </Link>
-        ) : (
-          <span></span>
-        )}
-
-        {/* NAVBAR TOGGLE */}
-        <div>
-          <label
-            htmlFor="dark"
-            className="dark-btn"
-            onClick={handleThemeToggle}
-          >
-            <input
-              type="checkbox"
-              id="dark"
-              checked={theme === "dark-mode"}
-              readOnly
-            />
-            <span>
-              <span></span>
-              <span></span>
-            </span>
-          </label>
-        </div>
+    document.body.classList.toggle("dark-mode", dark);
+    try { localStorage.setItem("darkMode", dark ? "dark-mode" : "light"); } catch { /* storage unavailable */ }
+  }, [dark]);
+  return <header className="site-header">
+    <div className="nav-inner">
+      <Link to="/" className="brand" aria-label="Frontend Quiz home">
+        <span className="brand-mark"><SubjectIcon name="mark" size={23}/></span>
+        <span>Frontend <strong>Quiz</strong></span>
+      </Link>
+      <div className="nav-actions">
+        {pathname !== "/" && <Link className="back-link" to="/"><SubjectIcon name="back" size={18}/> <span>All subjects</span></Link>}
+        <button className="theme-toggle" type="button" onClick={() => setDark(v => !v)}
+          aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} title={dark ? "Light theme" : "Dark theme"}>
+          <SubjectIcon name={dark ? "sun" : "moon"} size={20}/>
+        </button>
       </div>
-    </header>
-  );
+    </div>
+  </header>;
 }
-
-export default Navbar;

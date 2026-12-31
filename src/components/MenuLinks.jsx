@@ -1,34 +1,25 @@
-// rrd importss
 import { Link } from "react-router-dom";
-
-// local quiz data
 import db from "../../data/db.json";
+import SubjectIcon from "./SubjectIcon";
 
-function MenuLinks() {
-  const quizzes = db.quizzes;
+const details = {
+  HTML: ["Structure & semantics", "orange"],
+  CSS: ["Layout & styling", "mint"],
+  JavaScript: ["Logic & interaction", "blue"],
+  Accessibility: ["Inclusive experiences", "violet"],
+};
 
-  return (
-    <div>
-      <div className="menu-list">
-        {quizzes &&
-          quizzes.map((item) => {
-            const iconSrc = item.icon.replace(/^\.\//, "/");
-            return (
-              <Link
-                to={`/quiz/${item.title}`}
-                key={item.title}
-                className="menu-item header-logo"
-              >
-                <figure style={{ backgroundColor: item.color }}>
-                  <img src={iconSrc} alt={item.title} />
-                </figure>
-                <span>{item.title}</span>
-              </Link>
-            );
-          })}
-      </div>
-    </div>
-  );
+export default function MenuLinks() {
+  return <div className="subject-grid">
+    {db.quizzes.map((item, i) => {
+      const [description, tone] = details[item.title] || ["Practice questions", "blue"];
+      return <Link key={item.title} to={`/quiz/${encodeURIComponent(item.title)}`} className={`subject-card tone-${tone}`}>
+        <span className="subject-icon"><SubjectIcon name={item.title} size={28}/></span>
+        <span className="subject-info"><span className="subject-kicker">MODULE {String(i + 1).padStart(2, "0")}</span>
+          <strong>{item.title}</strong><span className="subject-description">{description} · {item.questions.length} questions</span>
+        </span>
+        <span className="card-arrow"><SubjectIcon name="arrow" size={21}/></span>
+      </Link>;
+    })}
+  </div>;
 }
-
-export default MenuLinks;
