@@ -148,3 +148,52 @@ svg { display: block; flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Subject picker opened from the hero, including on screens where cards are already visible. */
+.subject-picker {
+  width: min(530px, calc(100% - 28px)); max-height: min(85vh, 720px);
+  padding: 24px; border: 1px solid var(--line); border-radius: 23px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 24px 90px #101d4240;
+  overflow: auto;
+}
+.subject-picker::backdrop { background: #10172a80; backdrop-filter: blur(4px); }
+.picker-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.picker-head h2 { margin-top: 5px; font-size: 28px; letter-spacing: -.05em; font-weight: 500; }
+.subject-picker .subject-grid { grid-template-columns: 1fr; gap: 9px; }
+.subject-picker .subject-card { padding: 12px; box-shadow: none; border-radius: 14px; }
+.subject-picker .subject-icon { width: 44px; height: 44px; border-radius: 11px; }
+.subject-picker .subject-info strong { font-size: 19px; }
+
+/* Atmospheric light and a fine technical grid, kept behind the content. */
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 84% 5%, #8ba9ff32 0%, transparent 38%),
+    radial-gradient(ellipse at 5% 42%, #bdadff27 0%, transparent 38%),
+    linear-gradient(90deg, #5474b50a 1px, transparent 1px),
+    linear-gradient(#5474b50a 1px, transparent 1px),
+    linear-gradient(155deg, #f9fbff 0%, #edf2fc 52%, #f5f4ff 100%);
+  background-size: auto, auto, 36px 36px, 36px 36px, auto;
+  background-attachment: fixed;
+}
+body.dark-mode {
+  background-image:
+    radial-gradient(ellipse at 84% 5%, #4169d53d 0%, transparent 38%),
+    radial-gradient(ellipse at 5% 42%, #714bd32c 0%, transparent 38%),
+    linear-gradient(90deg, #a9bfff0a 1px, transparent 1px),
+    linear-gradient(#a9bfff0a 1px, transparent 1px),
+    linear-gradient(155deg, #10172a, #17233c 60%, #191c39);
+}
+.hero-art::before, .hero-art::after {
+  content: ""; position: absolute; pointer-events: none; border-radius: 50%;
+}
+.hero-art::before {
+  width: 68%; aspect-ratio: 1; left: 16%; top: 50%; transform: translateY(-50%);
+  background: radial-gradient(ellipse, #356eff40 0%, #375ad51c 38%, transparent 70%);
+  filter: blur(12px);
+}
+.hero-art::after {
+  width: 72%; height: 54%; left: 14%; top: 23%;
+  border: 1px solid #8ca8ff25; transform: rotate(-18deg);
+  box-shadow: 0 0 28px #3e68ff13, inset 0 0 28px #3e68ff13;
+}
